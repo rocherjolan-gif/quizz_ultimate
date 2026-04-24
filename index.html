@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quizz Ultimate Frisbee – Règles scolaires</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f7f6;
+    color: #1a2e25;
+    min-height: 100vh;
+    padding: 1.5rem 1rem;
+  }
+  .quiz-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1.25rem;
+  }
+  .logo {
+    width: 48px;
+    height: 48px;
+    background: #1D9E75;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo svg { width: 28px; height: 28px; fill: white; }
+  h1 { font-size: 20px; font-weight: 700; color: #0F6E56; line-height: 1.2; }
+  .subtitle { font-size: 13px; color: #5a7a6e; margin-top: 2px; }
+
+  .progress-wrap { margin-bottom: 1.25rem; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: #5a7a6e; margin-bottom: 5px; }
+  .progress-bar-bg { height: 6px; background: #d0e8df; border-radius: 3px; }
+  .progress-bar-fill { height: 6px; background: #1D9E75; border-radius: 3px; transition: width 0.4s ease; }
+
+  .question-card {
+    background: #ffffff;
+    border: 1px solid #c8e0d5;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px rgba(29,158,117,0.06);
+  }
+  .q-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #0F6E56;
+    background: #E1F5EE;
+    border-radius: 20px;
+    padding: 3px 10px;
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .q-text {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a2e25;
+    line-height: 1.5;
+    margin-bottom: 1.1rem;
+  }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    border: 1.5px solid #d0e8df;
+    cursor: pointer;
+    margin-bottom: 0.5rem;
+    transition: background 0.15s, border-color 0.15s;
+    font-size: 14px;
+    color: #1a2e25;
+    background: #f9fdfb;
+    user-select: none;
+  }
+  .option:hover:not(.locked) { background: #e6f7f1; border-color: #1D9E75; }
+  .option.selected { border-color: #1D9E75; background: #e1f5ee; }
+  .option.correct { border-color: #3B6D11; background: #eaf3de; color: #1e3a09; }
+  .option.wrong { border-color: #A32D2D; background: #fcebeb; color: #501313; }
+  .option.locked { cursor: default; }
+  .opt-letter {
+    font-weight: 700;
+    font-size: 13px;
+    min-width: 20px;
+    margin-top: 1px;
+  }
+  .option.correct .opt-letter { color: #3B6D11; }
+  .option.wrong .opt-letter { color: #A32D2D; }
+  .option.selected .opt-letter { color: #0F6E56; }
+
+  .feedback {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #eaf3de; color: #27500A; border: 1px solid #97C459; }
+  .feedback.ko { background: #fcebeb; color: #501313; border: 1px solid #f09595; }
+  .feedback-icon { font-weight: 700; margin-right: 4px; }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.75rem;
+  }
+  .btn {
+    padding: 9px 22px;
+    border-radius: 8px;
+    border: 1.5px solid #b0ccbf;
+    background: #fff;
+    color: #0F6E56;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { background: #e1f5ee; border-color: #1D9E75; }
+  .btn.primary { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+  .btn.primary:hover { background: #0F6E56; border-color: #0F6E56; }
+  .btn:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
+  .nav-counter { font-size: 13px; color: #5a7a6e; font-weight: 500; }
+
+  /* Score screen */
+  .score-card { text-align: center; padding: 1.5rem 1rem 1.25rem; }
+  .score-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: #e1f5ee;
+    border: 4px solid #1D9E75;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+  }
+  .score-big { font-size: 30px; font-weight: 800; color: #0F6E56; line-height: 1; }
+  .score-total { font-size: 13px; color: #5a7a6e; margin-top: 2px; }
+  .score-pct { font-size: 15px; font-weight: 700; color: #1D9E75; margin-bottom: 0.5rem; }
+  .score-msg { font-size: 14px; color: #1a2e25; margin-bottom: 1.25rem; line-height: 1.5; }
+
+  .recap { text-align: left; margin-top: 1.25rem; border-top: 1px solid #d0e8df; padding-top: 1rem; }
+  .recap-title { font-size: 13px; font-weight: 700; color: #5a7a6e; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.6rem; }
+  .recap-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 6px 0;
+    font-size: 13px;
+    color: #3a5a4e;
+    border-bottom: 1px solid #f0f8f4;
+  }
+  .recap-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .recap-dot.ok { background: #3B6D11; }
+  .recap-dot.ko { background: #A32D2D; }
+</style>
+</head>
+<body>
+<div class="quiz-wrap">
+  <div class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" fill="none" stroke="white" stroke-width="2"/>
+        <ellipse cx="12" cy="12" rx="10" ry="4" fill="none" stroke="white" stroke-width="1.5" transform="rotate(30 12 12)"/>
+        <ellipse cx="12" cy="12" rx="10" ry="4" fill="none" stroke="white" stroke-width="1.5" transform="rotate(-30 12 12)"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Quizz — Ultimate Frisbee</h1>
+      <div class="subtitle">Règles scolaires FFDF / UNSS &mdash; Niveau 3ème</div>
+    </div>
+  </div>
+  <div id="quiz-main"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Quel est le but du jeu en Ultimate Frisbee ?",
+    opts: [
+      "Faire le plus de passes possible sans faire tomber le disque",
+      "Marquer plus de points que l'adversaire en réceptionnant le disque dans la zone d'en-but adverse",
+      "Renvoyer le disque dans le camp adverse le plus souvent possible",
+      "Éliminer les joueurs adverses en touchant le disque"
+    ],
+    correct: 1,
+    feedback: "Le but est de progresser par passes successives vers la zone d'en-but adverse pour y réceptionner le disque, et marquer plus de points que l'adversaire."
+  },
+  {
+    q: "Qu'est-ce qu'une faute en Ultimate ?",
+    opts: [
+      "Tout déplacement non autorisé d'un joueur",
+      "Le résultat d'un contact physique entre des joueurs d'équipes opposées",
+      "Une mauvaise passe hors des limites du terrain",
+      "Un dépassement du temps de compte autorisé"
+    ],
+    correct: 1,
+    feedback: "Une faute est le résultat d'un contact physique entre des joueurs d'équipes opposées."
+  },
+  {
+    q: "Combien de secondes maximum le porteur du disque dispose-t-il pour faire sa passe en extérieur ?",
+    opts: ["5 secondes", "8 secondes", "10 secondes", "15 secondes"],
+    correct: 2,
+    feedback: "En extérieur, le porteur dispose de 10 secondes pour faire sa passe (8 secondes en intérieur)."
+  },
+  {
+    q: "Que se passe-t-il si un attaquant fait plus de pas que nécessaire pour s'arrêter après avoir attrapé le disque ?",
+    opts: [
+      "Il garde le disque mais doit reculer",
+      "L'équipe adverse récupère le disque",
+      "Il garde le disque mais doit se replacer",
+      "Un point est soustrait à son équipe"
+    ],
+    correct: 1,
+    feedback: "Si un attaquant fait plus de pas que nécessaire pour s'arrêter, l'équipe adverse récupère le disque."
+  },
+  {
+    q: "Parmi ces situations, laquelle correspond à un « Marcher » ?",
+    opts: [
+      "Lancer le disque sans rotation suffisante",
+      "Attraper le disque et faire plus de pas que nécessaire, lancer avant d'être arrêté, ou déplacer son pied de pivot",
+      "Garder le disque plus de 10 secondes en intérieur",
+      "Intercepter un disque hors du terrain"
+    ],
+    correct: 1,
+    feedback: "Il y a « Marcher » quand le joueur : a) attrape le disque et fait plus de pas que nécessaire, b) lance avant d'être complètement arrêté, ou c) déplace son pied de pivot."
+  },
+  {
+    q: "En défense, quelle est la distance minimale que le défenseur direct doit laisser entre lui et le porteur du disque ?",
+    opts: [
+      "La taille d'un joueur",
+      "Un mètre",
+      "La taille d'un disque",
+      "Trois mètres"
+    ],
+    correct: 2,
+    feedback: "Le défenseur doit laisser un espace entre lui et le porteur de disque équivalent à la taille d'un disque minimum."
+  },
+  {
+    q: "Qui peut appeler une infraction en Ultimate Frisbee ?",
+    opts: [
+      "Uniquement l'arbitre désigné",
+      "Uniquement le capitaine de l'équipe",
+      "N'importe quel joueur sur le terrain qui reconnaît qu'une infraction a eu lieu",
+      "Uniquement le coach de l'équipe lésée"
+    ],
+    correct: 2,
+    feedback: "L'Ultimate est en auto-arbitrage : une infraction peut être appelée par n'importe quel joueur sur le terrain qui reconnaît qu'une infraction a eu lieu."
+  },
+  {
+    q: "Qu'est-ce que la « Double Défense » ?",
+    opts: [
+      "Deux défenseurs marquent le même attaquant en zone d'en-but",
+      "Plus d'un défenseur gêne le porteur de disque, à moins de 3 mètres",
+      "Un défenseur touche deux attaquants en même temps",
+      "Deux défenseurs tentent d'intercepter le même disque"
+    ],
+    correct: 1,
+    feedback: "Il y a « Double Défense » quand plus d'un défenseur gêne le porteur de disque, à moins de 3 mètres."
+  },
+  {
+    q: "Lors d'une faute non contestée commise par le lanceur, que se passe-t-il ?",
+    opts: [
+      "Le jeu repart d'une remise en jeu centrale",
+      "Le disque revient au lanceur pour un compte à 0",
+      "L'équipe adverse obtient le disque",
+      "Le compte reprend là où il en était"
+    ],
+    correct: 1,
+    feedback: "Quand une faute est commise par le lanceur et reconnue, le jeu s'arrête. Le disque revient au lanceur pour un compte à 0."
+  },
+  {
+    q: "Que signifie l'Esprit du Jeu en Ultimate ?",
+    opts: [
+      "Jouer uniquement pour la victoire quelle que soit la manière",
+      "Chaque joueur est responsable du fair-play : respect mutuel, adhésion aux règles et joie de jouer",
+      "Accepter toutes les décisions de l'arbitre sans les contester",
+      "Ne jamais appeler de faute pour favoriser la fluidité du jeu"
+    ],
+    correct: 1,
+    feedback: "L'Esprit du Jeu rend chaque joueur responsable du fair-play, encourageant le respect mutuel, l'adhésion aux règles et la simple joie de jouer."
+  }
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let locked = new Array(questions.length).fill(false);
+const letters = ['A', 'B', 'C', 'D'];
+
+function render() {
+  const container = document.getElementById('quiz-main');
+  if (current >= questions.length) { renderScore(container); return; }
+
+  const q = questions[current];
+  const pct = Math.round((current / questions.length) * 100);
+  const ans = answers[current];
+  const isLocked = locked[current];
+
+  let optsHTML = q.opts.map((o, i) => {
+    let cls = 'option';
+    if (isLocked) {
+      cls += ' locked';
+      if (i === q.correct) cls += ' correct';
+      else if (i === ans) cls += ' wrong';
+    } else {
+      if (i === ans) cls += ' selected';
+    }
+    return `<div class="${cls}" onclick="choose(${i})"><span class="opt-letter">${letters[i]}.</span><span>${o}</span></div>`;
+  }).join('');
+
+  const fbShow = isLocked ? 'show' : '';
+  const fbType = isLocked ? (ans === q.correct ? 'ok' : 'ko') : '';
+  const fbIcon = ans === q.correct ? '✓' : '✗';
+  const fbText = isLocked ? `<span class="feedback-icon">${fbIcon}</span>${q.feedback}` : '';
+
+  const nextBtn = current < questions.length - 1
+    ? `<button class="btn primary" onclick="next()" ${!isLocked ? 'disabled' : ''}>Suivant →</button>`
+    : `<button class="btn primary" onclick="finish()" ${!isLocked ? 'disabled' : ''}>Voir les résultats</button>`;
+
+  container.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Question ${current + 1} sur ${questions.length}</span><span>${pct}%</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="question-card">
+      <div class="q-badge">Question ${current + 1}</div>
+      <div class="q-text">${q.q}</div>
+      ${optsHTML}
+      <div class="feedback ${fbShow} ${fbType}">${fbText}</div>
+    </div>
+    <div class="nav">
+      <button class="btn" onclick="prev()" ${current === 0 ? 'disabled' : ''}>← Précédent</button>
+      <span class="nav-counter">${current + 1} / ${questions.length}</span>
+      ${nextBtn}
+    </div>
+  `;
+}
+
+function choose(i) {
+  if (locked[current]) return;
+  answers[current] = i;
+  locked[current] = true;
+  render();
+}
+function next() { if (current < questions.length - 1) { current++; render(); } }
+function prev() { if (current > 0) { current--; render(); } }
+function finish() { current = questions.length; render(); }
+
+function renderScore(container) {
+  const score = answers.filter((a, i) => a === questions[i].correct).length;
+  const pct = Math.round((score / questions.length) * 100);
+  let msg = '';
+  if (pct >= 90) msg = '🏆 Excellent ! Tu maîtrises parfaitement les règles de l\'Ultimate.';
+  else if (pct >= 70) msg = '👍 Bon travail ! Quelques règles méritent encore attention.';
+  else if (pct >= 50) msg = '📖 Pas mal ! Relis les règles pour consolider tes connaissances.';
+  else msg = '💪 Continue à réviser les règles, tu vas y arriver !';
+
+  const recapHTML = questions.map((q, i) => `
+    <div class="recap-item">
+      <div class="recap-dot ${answers[i] === q.correct ? 'ok' : 'ko'}"></div>
+      <span>Q${i+1} — ${q.q}</span>
+    </div>
+  `).join('');
+
+  container.innerHTML = `
+    <div class="question-card score-card">
+      <div class="score-circle">
+        <div class="score-big">${score}/${questions.length}</div>
+        <div class="score-total">points</div>
+      </div>
+      <div class="score-pct">${pct}% de bonnes réponses</div>
+      <div class="score-msg">${msg}</div>
+      <button class="btn primary" onclick="restart()">🔄 Recommencer le quizz</button>
+      <div class="recap">
+        <div class="recap-title">Récapitulatif</div>
+        ${recapHTML}
+      </div>
+    </div>
+  `;
+}
+
+function restart() {
+  current = 0;
+  answers = new Array(questions.length).fill(null);
+  locked = new Array(questions.length).fill(false);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
